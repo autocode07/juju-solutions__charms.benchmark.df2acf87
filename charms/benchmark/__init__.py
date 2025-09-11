@@ -130,28 +130,6 @@ class Benchmark(object):
         charm_dir = os.environ.get('CHARM_DIR')
         action_uuid = os.environ.get('JUJU_ACTION_UUID')
 
-        if in_relation_hook() and charm_dir and action_uuid:
-            """
-            If the cabs-collector charm is installed, take a snapshot
-            of the current profile data.
-            """
-            # Do profile data collection immediately on this unit
-            if os.path.exists(COLLECT_PROFILE_DATA):
-                subprocess.check_output([COLLECT_PROFILE_DATA])
-
-            with open(
-                os.path.join(
-                    charm_dir, 'metadata.yaml'
-                    ), 'r') as f:
-                metadata = yaml.safe_load(f.read())
-
-            for relation in metadata.get('provides', {}):
-                if metadata['provides'][relation]['interface'] == 'benchmark':
-                    for rid in relation_ids(relation):
-                        relation_set(relation_id=rid, relation_settings={
-                            'action_id': action_uuid
-                        })
-
         return Benchmark.set_data({
             'meta.start': time.strftime('%Y-%m-%dT%H:%M:%SZ')
         })
