@@ -108,14 +108,13 @@ class Benchmark(object):
         representative of the benchmark results. This could be the most
         important metric, or an amalgamation of metric scores.
         """
-        Benchmark.set_data({'meta.composite.value': value})
-
-        # The GUI expects this key, even if it's empty
-        Benchmark.set_data({'meta.composite.units': units})
-
-        if direction:
-            Benchmark.set_data({'meta.composite.direction': direction})
-        return True
+        data = {'meta.composite.value': value}
+        if units:
+            data['meta.composite.units'] = units
+        if direction is not None:
+            data['meta.composite.direction'] = direction
+    
+        return Benchmark.set_data(data)
 
     @staticmethod
     def set_meta(key, value):
