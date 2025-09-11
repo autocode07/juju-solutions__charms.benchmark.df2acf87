@@ -59,35 +59,6 @@ class Benchmark(object):
         'api_port'
     ]
 
-    def __init__(self, benchmarks=None):
-        if in_relation_hook():
-            """
-            When we're inside a hook relation (not an action context), we want
-            to notify whatever's listening on the other end of the wire, i.e.,
-            the benchmark-gui, of what benchmark's we're advertising.
-            """
-            if benchmarks is not None:
-                for rid in sorted(relation_ids('benchmark')):
-                    relation_set(relation_id=rid, relation_settings={
-                        'benchmarks': ",".join(benchmarks)
-                    })
-
-            # Check the relation data
-            config = {}
-            for key in self.required_keys:
-                val = relation_get(key)
-                if val is not None:
-                    config[key] = val
-                else:
-                    # We don't have all of the required keys
-                    config = {}
-                    break
-
-            if len(config):
-                with open('/etc/benchmark.conf', 'w') as f:
-                    for key, val in config.items():
-                        f.write("%s=%s\n" % (key, val))
-
     @staticmethod
     def set_data(value):
         """
