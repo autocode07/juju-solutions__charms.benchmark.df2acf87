@@ -158,6 +158,7 @@ class Benchmark(object):
 
     @staticmethod
     def finish():
+        """TODO: Implement this function"""
         return Benchmark.set_data({
             'meta.stop': time.strftime('%Y-%m-%dT%H:%M:%SZ')
         })
