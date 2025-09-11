@@ -89,17 +89,14 @@ class Benchmark(object):
                         f.write("%s=%s\n" % (key, val))
 
     @staticmethod
+    @staticmethod
     def set_data(value):
         """
         Set the key:value to be passed to ``action_set``
 
         :param list value: A hash containing the key and value
         """
-        try:
-            action_set(value)
-            return True
-        except OSError:
-            return False
+        action_set(value)
 
     @staticmethod
     def set_composite_score(value, units='', direction=None):
