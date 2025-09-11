@@ -83,11 +83,6 @@ class Benchmark(object):
                     config = {}
                     break
 
-            if len(config):
-                with open('/etc/benchmark.conf', 'w') as f:
-                    for key, val in config.items():
-                        f.write("%s=%s\n" % (key, val))
-
     @staticmethod
     def set_data(value):
         """
