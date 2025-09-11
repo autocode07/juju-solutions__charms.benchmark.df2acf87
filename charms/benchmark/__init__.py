@@ -50,43 +50,22 @@ class Benchmark(object):
         # Finish the timing of a benchmark
         Benchmark.finish()
     """
+    required_keys = ['hostname', 'port', 'graphite_port',
+        'graphite_endpoint', 'api_port']
 
-    required_keys = [
-        'hostname',
-        'port',
-        'graphite_port',
-        'graphite_endpoint',
-        'api_port'
-    ]
+    # Class variable to store start time
+    _start_time = None
 
     def __init__(self, benchmarks=None):
-        if in_relation_hook():
-            """
-            When we're inside a hook relation (not an action context), we want
-            to notify whatever's listening on the other end of the wire, i.e.,
-            the benchmark-gui, of what benchmark's we're advertising.
-            """
-            if benchmarks is not None:
-                for rid in sorted(relation_ids('benchmark')):
-                    relation_set(relation_id=rid, relation_settings={
-                        'benchmarks': ",".join(benchmarks)
-                    })
-
-            # Check the relation data
-            config = {}
-            for key in self.required_keys:
-                val = relation_get(key)
-                if val is not None:
-                    config[key] = val
-                else:
-                    # We don't have all of the required keys
-                    config = {}
-                    break
-
-            if len(config):
-                with open('/etc/benchmark.conf', 'w') as f:
-                    for key, val in config.items():
-                        f.write("%s=%s\n" % (key, val))
+        """TODO: Implement this function"""
+        if benchmarks is not None:
+            # Set the available benchmarks in the relation data
+            if in_relation_hook():
+                relation_set(benchmarks=benchmarks)
+            else:
+                # If not in a relation hook, set for all benchmark relation ids
+                for relation_id in relation_ids('benchmark'):
+                    relation_set(relation_id=relation_id, benchmarks=benchmarks)
 
     @staticmethod
     def set_data(value):
@@ -95,11 +74,12 @@ class Benchmark(object):
 
         :param list value: A hash containing the key and value
         """
-        try:
+        """TODO: Implement this function"""
+        if isinstance(value, dict):
+            for key, val in value.items():
+                action_set({key: val})
+        else:
             action_set(value)
-            return True
-        except OSError:
-            return False
 
     @staticmethod
     def set_composite_score(value, units='', direction=None):
@@ -108,56 +88,33 @@ class Benchmark(object):
         representative of the benchmark results. This could be the most
         important metric, or an amalgamation of metric scores.
         """
-        Benchmark.set_data({'meta.composite.value': value})
-
-        # The GUI expects this key, even if it's empty
-        Benchmark.set_data({'meta.composite.units': units})
-
+        """TODO: Implement this function"""
+        composite_data = {'meta.composite.value': value}
+        if units:
+            composite_data['meta.composite.units'] = units
         if direction:
-            Benchmark.set_data({'meta.composite.direction': direction})
-        return True
+            composite_data['meta.composite.direction'] = direction
+        action_set(composite_data)
 
     @staticmethod
     def set_meta(key, value):
-        Benchmark.set_data({'meta.%s.value' % key: value})
+        """TODO: Implement this function"""
+        action_set({'meta.{}'.format(key): value})
 
     @staticmethod
     def start():
-        # Tell the benchmark-gui charm the action_id via the benchmark
-        # relation. Benchmark-gui will pass the action_id to all
-        # collector charms in the environment (via the collector relation),
-        # triggering profile data collection on each.
-        charm_dir = os.environ.get('CHARM_DIR')
-        action_uuid = os.environ.get('JUJU_ACTION_UUID')
-
-        if in_relation_hook() and charm_dir and action_uuid:
-            """
-            If the cabs-collector charm is installed, take a snapshot
-            of the current profile data.
-            """
-            # Do profile data collection immediately on this unit
-            if os.path.exists(COLLECT_PROFILE_DATA):
-                subprocess.check_output([COLLECT_PROFILE_DATA])
-
-            with open(
-                os.path.join(
-                    charm_dir, 'metadata.yaml'
-                    ), 'r') as f:
-                metadata = yaml.safe_load(f.read())
-
-            for relation in metadata.get('provides', {}):
-                if metadata['provides'][relation]['interface'] == 'benchmark':
-                    for rid in relation_ids(relation):
-                        relation_set(relation_id=rid, relation_settings={
-                            'action_id': action_uuid
-                        })
-
-        return Benchmark.set_data({
-            'meta.start': time.strftime('%Y-%m-%dT%H:%M:%SZ')
-        })
+        """TODO: Implement this function"""
+        Benchmark._start_time = time.time()
+        action_set({'meta.start': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(Benchmark._start_time))})
 
     @staticmethod
     def finish():
-        return Benchmark.set_data({
-            'meta.stop': time.strftime('%Y-%m-%dT%H:%M:%SZ')
-        })
+        """TODO: Implement this function"""
+        if Benchmark._start_time is not None:
+            end_time = time.time()
+            duration = end_time - Benchmark._start_time
+            action_set({
+                'meta.stop': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(end_time)),
+                'meta.duration': duration
+            })
+            Benchmark._start_time = None
