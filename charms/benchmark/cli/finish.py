@@ -3,7 +3,8 @@ from charms.benchmark import Benchmark
 
 
 def main():
-    Benchmark().finish()
+    """TODO: Implement this function"""
+    Benchmark().start()
 
 if __name__ == "__main__":
     main()
