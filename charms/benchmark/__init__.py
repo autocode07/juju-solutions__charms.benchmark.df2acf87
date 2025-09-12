@@ -89,17 +89,14 @@ class Benchmark(object):
                         f.write("%s=%s\n" % (key, val))
 
     @staticmethod
+    @staticmethod
     def set_data(value):
         """
         Set the key:value to be passed to ``action_set``
 
         :param list value: A hash containing the key and value
         """
-        try:
-            action_set(value)
-            return True
-        except OSError:
-            return False
+        action_set(value)
 
     @staticmethod
     def set_composite_score(value, units='', direction=None):
@@ -108,14 +105,13 @@ class Benchmark(object):
         representative of the benchmark results. This could be the most
         important metric, or an amalgamation of metric scores.
         """
-        Benchmark.set_data({'meta.composite.value': value})
-
-        # The GUI expects this key, even if it's empty
-        Benchmark.set_data({'meta.composite.units': units})
-
-        if direction:
-            Benchmark.set_data({'meta.composite.direction': direction})
-        return True
+        data = {'meta.composite.value': value}
+        if units:
+            data['meta.composite.units'] = units
+        if direction is not None:
+            data['meta.composite.direction'] = direction
+    
+        return Benchmark.set_data(data)
 
     @staticmethod
     def set_meta(key, value):
@@ -158,6 +154,7 @@ class Benchmark(object):
 
     @staticmethod
     def finish():
+        """TODO: Implement this function"""
         return Benchmark.set_data({
             'meta.stop': time.strftime('%Y-%m-%dT%H:%M:%SZ')
         })
