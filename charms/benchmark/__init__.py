@@ -15,7 +15,7 @@ from charmhelpers.core.hookenv import (
 COLLECT_PROFILE_DATA = '/usr/local/bin/collect-profile-data'
 
 
-class Benchmark(object):
+class Benchmark():
     """
     Helper class for the `benchmark` interface.
 
@@ -59,35 +59,6 @@ class Benchmark(object):
         'api_port'
     ]
 
-    def __init__(self, benchmarks=None):
-        if in_relation_hook():
-            """
-            When we're inside a hook relation (not an action context), we want
-            to notify whatever's listening on the other end of the wire, i.e.,
-            the benchmark-gui, of what benchmark's we're advertising.
-            """
-            if benchmarks is not None:
-                for rid in sorted(relation_ids('benchmark')):
-                    relation_set(relation_id=rid, relation_settings={
-                        'benchmarks': ",".join(benchmarks)
-                    })
-
-            # Check the relation data
-            config = {}
-            for key in self.required_keys:
-                val = relation_get(key)
-                if val is not None:
-                    config[key] = val
-                else:
-                    # We don't have all of the required keys
-                    config = {}
-                    break
-
-            if len(config):
-                with open('/etc/benchmark.conf', 'w') as f:
-                    for key, val in config.items():
-                        f.write("%s=%s\n" % (key, val))
-
     @staticmethod
     def set_data(value):
         """
@@ -128,7 +99,10 @@ class Benchmark(object):
         # collector charms in the environment (via the collector relation),
         # triggering profile data collection on each.
         charm_dir = os.environ.get('CHARM_DIR')
-        action_uuid = os.environ.get('JUJU_ACTION_UUID')
+
+        return Benchmark.set_data({
+            'meta.start': time.strftime('%Y-%m-%dT%H:%M:%SZ')
+        })
 
         if in_relation_hook() and charm_dir and action_uuid:
             """
@@ -151,10 +125,7 @@ class Benchmark(object):
                         relation_set(relation_id=rid, relation_settings={
                             'action_id': action_uuid
                         })
-
-        return Benchmark.set_data({
-            'meta.start': time.strftime('%Y-%m-%dT%H:%M:%SZ')
-        })
+        action_uuid = os.environ.get('JUJU_ACTION_UUID')
 
     @staticmethod
     def finish():
