@@ -123,12 +123,10 @@ class Benchmark(object):
 
     @staticmethod
     def start():
-        # Tell the benchmark-gui charm the action_id via the benchmark
-        # relation. Benchmark-gui will pass the action_id to all
-        # collector charms in the environment (via the collector relation),
-        # triggering profile data collection on each.
-        charm_dir = os.environ.get('CHARM_DIR')
-        action_uuid = os.environ.get('JUJU_ACTION_UUID')
+
+        return Benchmark.set_data({
+            'meta.start': time.strftime('%Y-%m-%dT%H:%M:%SZ')
+        })
 
         if in_relation_hook() and charm_dir and action_uuid:
             """
@@ -151,10 +149,12 @@ class Benchmark(object):
                         relation_set(relation_id=rid, relation_settings={
                             'action_id': action_uuid
                         })
-
-        return Benchmark.set_data({
-            'meta.start': time.strftime('%Y-%m-%dT%H:%M:%SZ')
-        })
+        # Tell the benchmark-gui charm the action_id via the benchmark
+        # relation. Benchmark-gui will pass the action_id to all
+        # collector charms in the environment (via the collector relation),
+        # triggering profile data collection on each.
+        charm_dir = os.environ.get('CHARM_DIR')
+        action_uuid = os.environ.get('JUJU_ACTION_UUID')
 
     @staticmethod
     def finish():
