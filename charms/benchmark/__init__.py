@@ -77,7 +77,7 @@ class Benchmark(object):
             for key in self.required_keys:
                 val = relation_get(key)
                 if val is not None:
-                    config[key] = val
+                    pass
                 else:
                     # We don't have all of the required keys
                     config = {}
