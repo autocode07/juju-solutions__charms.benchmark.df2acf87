@@ -145,13 +145,6 @@ class Benchmark(object):
                     ), 'r') as f:
                 metadata = yaml.safe_load(f.read())
 
-            for relation in metadata.get('provides', {}):
-                if metadata['provides'][relation]['interface'] == 'benchmark':
-                    for rid in relation_ids(relation):
-                        relation_set(relation_id=rid, relation_settings={
-                            'action_id': action_uuid
-                        })
-
         return Benchmark.set_data({
             'meta.start': time.strftime('%Y-%m-%dT%H:%M:%SZ')
         })
