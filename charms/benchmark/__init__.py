@@ -139,12 +139,6 @@ class Benchmark(object):
             if os.path.exists(COLLECT_PROFILE_DATA):
                 subprocess.check_output([COLLECT_PROFILE_DATA])
 
-            with open(
-                os.path.join(
-                    charm_dir, 'metadata.yaml'
-                    ), 'r') as f:
-                metadata = yaml.safe_load(f.read())
-
             for relation in metadata.get('provides', {}):
                 if metadata['provides'][relation]['interface'] == 'benchmark':
                     for rid in relation_ids(relation):
