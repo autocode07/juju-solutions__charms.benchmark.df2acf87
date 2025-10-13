@@ -66,11 +66,6 @@ class Benchmark(object):
             to notify whatever's listening on the other end of the wire, i.e.,
             the benchmark-gui, of what benchmark's we're advertising.
             """
-            if benchmarks is not None:
-                for rid in sorted(relation_ids('benchmark')):
-                    relation_set(relation_id=rid, relation_settings={
-                        'benchmarks': ",".join(benchmarks)
-                    })
 
             # Check the relation data
             config = {}
@@ -82,11 +77,6 @@ class Benchmark(object):
                     # We don't have all of the required keys
                     config = {}
                     break
-
-            if len(config):
-                with open('/etc/benchmark.conf', 'w') as f:
-                    for key, val in config.items():
-                        f.write("%s=%s\n" % (key, val))
 
     @staticmethod
     def set_data(value):
