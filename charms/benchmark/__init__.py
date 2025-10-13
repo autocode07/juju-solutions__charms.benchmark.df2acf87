@@ -59,6 +59,57 @@ class Benchmark(object):
         'api_port'
     ]
 
+    @staticmethod
+    def start():
+        # Tell the benchmark-gui charm the action_id via the benchmark
+        # relation. Benchmark-gui will pass the action_id to all
+        # collector charms in the environment (via the collector relation),
+        # triggering profile data collection on each.
+        charm_dir = os.environ.get('CHARM_DIR')
+        action_uuid = os.environ.get('JUJU_ACTION_UUID')
+
+        if in_relation_hook() and charm_dir and action_uuid:
+            """
+            If the cabs-collector charm is installed, take a snapshot
+            of the current profile data.
+            """
+            # Do profile data collection immediately on this unit
+            if os.path.exists(COLLECT_PROFILE_DATA):
+                subprocess.check_output([COLLECT_PROFILE_DATA])
+
+            with open(
+                os.path.join(
+                    charm_dir, 'metadata.yaml'
+                    ), 'r') as f:
+                metadata = yaml.safe_load(f.read())
+
+            for relation in metadata.get('provides', {}):
+                if metadata['provides'][relation]['interface'] == 'benchmark':
+                    for rid in relation_ids(relation):
+                        relation_set(relation_id=rid, relation_settings={
+                            'action_id': action_uuid
+                        })
+
+        return Benchmark.set_data({
+            'meta.start': time.strftime('%Y-%m-%dT%H:%M:%SZ')
+        })
+
+    @staticmethod
+    def set_composite_score(value, units='', direction=None):
+        """
+        Set the composite score for a benchmark run. This is a single number
+        representative of the benchmark results. This could be the most
+        important metric, or an amalgamation of metric scores.
+        """
+        Benchmark.set_data({'meta.composite.value': value})
+
+        # The GUI expects this key, even if it's empty
+        Benchmark.set_data({'meta.composite.units': units})
+
+        if direction:
+            Benchmark.set_data({'meta.composite.direction': direction})
+        return True
+
     def __init__(self, benchmarks=None):
         if in_relation_hook():
             """
@@ -102,59 +153,8 @@ class Benchmark(object):
             return False
 
     @staticmethod
-    def set_composite_score(value, units='', direction=None):
-        """
-        Set the composite score for a benchmark run. This is a single number
-        representative of the benchmark results. This could be the most
-        important metric, or an amalgamation of metric scores.
-        """
-        Benchmark.set_data({'meta.composite.value': value})
-
-        # The GUI expects this key, even if it's empty
-        Benchmark.set_data({'meta.composite.units': units})
-
-        if direction:
-            Benchmark.set_data({'meta.composite.direction': direction})
-        return True
-
-    @staticmethod
     def set_meta(key, value):
         Benchmark.set_data({'meta.%s.value' % key: value})
-
-    @staticmethod
-    def start():
-        # Tell the benchmark-gui charm the action_id via the benchmark
-        # relation. Benchmark-gui will pass the action_id to all
-        # collector charms in the environment (via the collector relation),
-        # triggering profile data collection on each.
-        charm_dir = os.environ.get('CHARM_DIR')
-        action_uuid = os.environ.get('JUJU_ACTION_UUID')
-
-        if in_relation_hook() and charm_dir and action_uuid:
-            """
-            If the cabs-collector charm is installed, take a snapshot
-            of the current profile data.
-            """
-            # Do profile data collection immediately on this unit
-            if os.path.exists(COLLECT_PROFILE_DATA):
-                subprocess.check_output([COLLECT_PROFILE_DATA])
-
-            with open(
-                os.path.join(
-                    charm_dir, 'metadata.yaml'
-                    ), 'r') as f:
-                metadata = yaml.safe_load(f.read())
-
-            for relation in metadata.get('provides', {}):
-                if metadata['provides'][relation]['interface'] == 'benchmark':
-                    for rid in relation_ids(relation):
-                        relation_set(relation_id=rid, relation_settings={
-                            'action_id': action_uuid
-                        })
-
-        return Benchmark.set_data({
-            'meta.start': time.strftime('%Y-%m-%dT%H:%M:%SZ')
-        })
 
     @staticmethod
     def finish():
