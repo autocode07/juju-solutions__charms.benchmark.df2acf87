@@ -119,7 +119,8 @@ class Benchmark(object):
 
     @staticmethod
     def set_meta(key, value):
-        Benchmark.set_data({'meta.%s.value' % key: value})
+        """TODO: Implement this function"""
+        return Benchmark.set_data({'meta.{}'.format(key): value})
 
     @staticmethod
     def start():
